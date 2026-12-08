@@ -11,6 +11,15 @@ F_l/(1+α·c_l)]` with strict-prefix ratios `c_l = C_<l/S0`; α=0 recovers the
 original NSC bit-for-bit, and every analysis choice is machine-checked
 (18 checks, 7 mutation tests).
 
+**Frozen state.** The method is frozen at **α\* = 2.0** (M2, cumulative
+discount) and **β\* = 1.0** (M3, matched position-only control), selected on
+the development split by the C4 rule and recorded in
+`results/dev_grid_{cumulative,position}.json`; `student_score.ALPHA = 2.0`.
+`freeze.json`, `CONVENTIONS.md` and `freeze.md` are committed and marked by the
+`freeze` tag. The final split is run **once**, by role B, only after the
+`freeze` tag:
+`python3 evaluate.py --split final --output results/final_results.json`.
+
 ## Environment
 
 - Python **3.9+** (developed on 3.14.6; see the interpreter note below),
@@ -24,11 +33,13 @@ original NSC bit-for-bit, and every analysis choice is machine-checked
 > documented artifact; every other field is bit-exact everywhere. See
 > `docs/reproduction.md` §5.
 
-## Where to start (roles B and C)
+## Where to start
 
-`docs/HANDOFF_A.md` (what is done, tag map, what B/C still own) and
-`docs/milestone_runbook.md` (exact commands, expected outputs and
-timings up to the 2026-11-19 milestone).
+`docs/HANDOFF_A.md` (what role A completed, tag map, what B/C own),
+`docs/HANDOFF_B.md` (role B's development results and the Windows checkout
+notes), `docs/milestone_runbook.md` (exact commands and timings),
+`freeze.md` / `CONVENTIONS.md` (the frozen analysis choices), and
+`docs/final_report.md` (the 4-page report source; final split pending role B).
 
 ## Quick start
 
