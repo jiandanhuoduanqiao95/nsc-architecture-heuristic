@@ -1,8 +1,8 @@
 {
-  "python_version": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:37:38) [GCC 14.3.0]",
-  "git_commit": "f170c67c5991a0315d3cee50273797c02e2bc0fc",
-  "timestamp": "2026-11-10T01:41:11",
-  "freeze_mode": "dry-run",
+  "python_version": "3.12.14 (main, Sep  1 2026, 14:17:39) [MSC v.1944 64 bit (AMD64)]",
+  "git_commit": "315a4e5ca9a85508784aefa202d9235f8fe0c1c0",
+  "timestamp": "2026-12-08T19:36:39",
+  "freeze_mode": "strict",
   "checks": [
     {
       "id": "CH01",
@@ -31,7 +31,7 @@
       "n_cases": 3,
       "n_failed": 0,
       "tolerance": "bitwise (D0-1: 1 ULP)",
-      "detail": "parity; differing-but-tolerated field(s): $.selection[2].methods.random.sd_best_ppl: got 11.825936547801545 exp 11.825936547801547 (ULP=1)",
+      "detail": "ALPHA=2: post-freeze \u2014 baselines (4 methods, random, eligible/oracle_ppl) must match; student/ablation recorded as changed",
       "failures": []
     },
     {
@@ -148,10 +148,10 @@
       "id": "CH15",
       "name": "python39_stdlib",
       "passed": true,
-      "n_cases": 60,
+      "n_cases": 61,
       "n_failed": 0,
       "tolerance": "0 violations",
-      "detail": "60 .py files parse as 3.9, stdlib-only imports",
+      "detail": "61 .py files parse as 3.9, stdlib-only imports",
       "failures": []
     },
     {
@@ -178,10 +178,10 @@
       "id": "CH18",
       "name": "freeze_consistency",
       "passed": true,
-      "n_cases": 4,
+      "n_cases": 1,
       "n_failed": 0,
       "tolerance": "exact",
-      "detail": "dry-run: fixture schema/argmax validated; 3 bad fixtures (wrong alpha*, missing field, trials=200) rejected",
+      "detail": "strict: freeze.json vs real dev grids + student_score.ALPHA",
       "failures": []
     }
   ]
