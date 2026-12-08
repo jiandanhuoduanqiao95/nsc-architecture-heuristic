@@ -1,0 +1,4 @@
+# Repository-wide: normalize line endings to LF so the byte-exact starter
+# checks (check_starter.py, CH01) pass on any platform regardless of the
+# local core.autocrlf setting.
+* text=auto eol=lf

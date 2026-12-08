@@ -16,11 +16,11 @@ by checks/run_checks.py, CH05).
 from nsc import original_nsc
 from ctxnsc import score_config
 
-# Default (pre-freeze) ALPHA = 0.0; role C sets the frozen value at the
-# freeze, together with freeze.json (validated by CH18). Grid
-# {0, 0.25, 0.5, 1, 2} on the development split only; do not read
-# environment variables or any file to change it.
-ALPHA = 0.0
+# Frozen ALPHA = 2.0 (alpha* from results/dev_grid_cumulative.json, selected
+# on the development split by the C4 rule; validated by CH18 --freeze together
+# with freeze.json). Grid {0, 0.25, 0.5, 1, 2} on the development split only;
+# do not read environment variables or any file to change it.
+ALPHA = 2.0
 
 
 def score(config):
