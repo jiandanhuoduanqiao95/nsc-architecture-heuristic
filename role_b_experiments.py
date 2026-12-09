@@ -109,25 +109,9 @@ def selected_parameters():
     return tuple(selected)
 
 
-def development_world():
-    """Load only the development architecture order, outcomes and resources."""
-    data = ROOT / "data"
-    configs = read_json(data / "architectures.json")
-    keys = read_json(data / "splits.json")["development"]
-    resources = read_json(data / "resources.json")
-    labels = read_json(data / "development_labels.json")
-    return configs, keys, resources, {key: labels[key]["valid_ppl"] for key in keys}
-
-
-def build_exports():
-    """B4/B6: canonical scores, official ranking metrics and 64 selection cells.
-
-    Each real 1,000-trial stream is checked against the official 200-trial
-    aggregates and its exact first 200 trials. Outcomes are consulted only
-    after canonical score-based choices; scorers receive configurations only.
-    """
-    alpha, beta = selected_parameters()
-    configs, keys, resources, ppl = development_world()
+def panel_exports(world, split, alpha, beta, trials):
+    """Compute ranking and selection from a panel supplied by the caller."""
+    configs, keys, total, ppl = world.configs, world.split_keys, world.total, world.ppl
     functions = {
         "original_nsc": nsc.original_nsc,
         "m2_alpha_{:g}".format(alpha): lambda cfg: ctxnsc.score_config(cfg, alpha),
@@ -140,45 +124,37 @@ def build_exports():
     }
     scores = {}
     for method, function in functions.items():
-        scores[method] = {key: evaluate.canonical(resources[key]["total"] if function is None
+        scores[method] = {key: evaluate.canonical(total[key] if function is None
                             else function(copy.deepcopy(configs[key]))) for key in keys}
     quality = [-ppl[key] for key in keys]
     pairs = [(i, j) for i in range(len(keys)) for j in range(i)]
     matched = [(i, j) for i, j in pairs
                if configs[keys[i]]["d_model"] == configs[keys[j]]["d_model"]
-               and min(resources[keys[i]]["total"], resources[keys[j]]["total"])
-               / max(resources[keys[i]]["total"], resources[keys[j]]["total"]) >= 0.90]
-    if len(keys) != 100 or len(matched) != 180:
-        raise ValueError("Unexpected development panel or size-control pair count")
+               and min(total[keys[i]], total[keys[j]])
+               / max(total[keys[i]], total[keys[j]]) >= 0.90]
     ranking = {}
     for method, values in scores.items():
         column = [values[key] for key in keys]
         ranking[method] = {"spearman_rho": evaluate.correlation(evaluate.ranks(column), evaluate.ranks(quality)),
                            "all_pairs": evaluate.pair_summary(column, quality, pairs),
                            "size_controlled_pairs": evaluate.pair_summary(column, quality, matched)}
-    # Cross-check against harness output; no duplicated metric conventions.
-    for method, prefix, value in (("m2_alpha_{:g}".format(alpha), "dev_alpha", alpha),
-                                  ("m3_beta_{:g}".format(beta), "m3_beta", beta)):
-        harness = read_json(RESULTS / "dev_grid" / ("{}_{:.2f}.json".format(prefix, value)))
-        for name in ("original_nsc", "position_example", "reported_parameters", "reference_flops", "ablation"):
-            if ranking[name] != harness["ranking"][name]:
-                raise ValueError("Baseline ranking disagrees with harness: " + name)
-        if ranking[method] != harness["ranking"]["student"]:
-            raise ValueError("Selected ranking disagrees with harness: " + method)
     entries, appendix = [], []
     for cap in evaluate.BUDGETS:
-        pool = [key for key in keys if resources[key]["total"] <= cap]
+        pool = [key for key in keys if total[key] <= cap]
         for k in evaluate.K_VALUES:
+            if len(pool) < k:
+                continue
             seed = 202627 + cap + k
             for method in list(scores) + ["random"]:
                 values = scores.get(method)
                 chosen = representative_choice(pool, values, k, seed)
-                long_run = select_trials_ext(pool, values, k, ppl, seed, repeats=1000, return_trials=True)
-                short_run = select_trials_ext(pool, values, k, ppl, seed, repeats=200, return_trials=True)
+                long_run = select_trials_ext(pool, values, k, ppl, seed, repeats=trials, return_trials=True)
+                short_run = select_trials_ext(pool, values, k, ppl, seed,
+                                              repeats=evaluate.REPEATS, return_trials=True)
                 official = evaluate.select_trials(pool, values, k, ppl, seed)
-                trials = long_run.pop("best_ppl_trials")
+                long_stream = long_run.pop("best_ppl_trials")
                 prefix = short_run.pop("best_ppl_trials")
-                if prefix != trials[:200] or short_run != official:
+                if prefix != long_stream[:evaluate.REPEATS] or short_run != official:
                     raise ValueError("200-trial prefix or harness parity failed: " + method)
                 chosen_ppl = [ppl[key] for key in chosen]
                 oracle = min(ppl[key] for key in pool)
@@ -187,16 +163,57 @@ def build_exports():
                                     oracle_ppl=oracle, regret=min(chosen_ppl) - oracle, **long_run))
                 appendix.append(dict(method=method, cap=cap, k=k, prefix_equal=True,
                                      harness_equal=True, **official))
-    if len(entries) != 64:
-        raise ValueError("Expected eight methods/baselines times eight budget cells")
-    selection = {"split": "development", "trials": 1000, "entries": entries}
-    # A's independent contract validator recomputes pools, labels and top-k choices.
-    world = selection_failures.load_archive_world("development", False)
-    selection_failures.analyse(selection, world, "development")
-    rank_export = {"split": "development", "architectures": len(keys), "alpha_star": alpha,
+    selection = {"split": split, "trials": trials, "entries": entries}
+    selection_failures.analyse(selection, world, split)
+    rank_export = {"split": split, "architectures": len(keys), "alpha_star": alpha,
                    "beta_star": beta, "matched_rule": RULE, "ranking": ranking}
-    return selection, rank_export, {"split": "development", "trials": 200,
+    return selection, rank_export, {"split": split, "trials": evaluate.REPEATS,
                                     "purpose": "prefix-consistency appendix only", "entries": appendix}
+
+
+def build_exports():
+    """B4/B6: recompute development choices and verify against official exports."""
+    alpha, beta = selected_parameters()
+    world = selection_failures.load_archive_world("development", False)
+    selection, rank_export, appendix = panel_exports(world, "development", alpha, beta, 1000)
+    ranking = rank_export["ranking"]
+    if len(world.split_keys) != 100 or ranking["original_nsc"]["size_controlled_pairs"]["pairs"] != 180:
+        raise ValueError("Unexpected development panel or size-control pair count")
+    if len(selection["entries"]) != 64:
+        raise ValueError("Expected eight methods/baselines times eight budget cells")
+    for method, prefix, value in (("m2_alpha_{:g}".format(alpha), "dev_alpha", alpha),
+                                  ("m3_beta_{:g}".format(beta), "m3_beta", beta)):
+        harness = read_json(RESULTS / "dev_grid" / ("{}_{:.2f}.json".format(prefix, value)))
+        for name in ("original_nsc", "position_example", "reported_parameters", "reference_flops", "ablation"):
+            if ranking[name] != harness["ranking"][name]:
+                raise ValueError("Baseline ranking disagrees with harness: " + name)
+        if ranking[method] != harness["ranking"]["student"]:
+            raise ValueError("Selected ranking disagrees with harness: " + method)
+    return selection, rank_export, appendix
+
+
+def frozen_exports(world, split, freeze):
+    """Build deliverables from a caller-provided archive panel and freeze record."""
+    if world.source != "archive:" + split:
+        raise ValueError("The supplied archive panel does not match the requested split")
+    if type(freeze["trials"]) is not int or freeze["trials"] != 1000:
+        raise ValueError("Frozen selection requires exactly 1,000 trials")
+    return panel_exports(world, split, freeze["alpha_star"], freeze["beta_star"], freeze["trials"])
+
+
+def frozen_rehearsal():
+    """Verify the frozen export path against committed development artifacts."""
+    freeze = read_json(ROOT / "freeze.json")
+    world = selection_failures.load_archive_world("development", False)
+    selection, ranking, appendix = frozen_exports(world, "development", freeze)
+    for relative, payload in (
+        ("results/selection_1000.json", selection),
+        ("results/dev_ranking.json", ranking),
+        ("results/selection_200_appendix.json", appendix),
+    ):
+        artifact(relative, json_text(payload), check=True)
+    print("Frozen export rehearsal passed: {} cells, {} trials each".format(
+        len(selection["entries"]), selection["trials"]), flush=True)
 
 
 def csv_text(rows, columns):
@@ -459,7 +476,8 @@ def checkout_check():
 def main():
     """Expose development-only stages with an explicit non-mutating check mode."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", choices=("grids", "analysis", "acceptance", "checkout-check", "all"), default="all")
+    parser.add_argument("--stage", choices=("grids", "analysis", "acceptance", "checkout-check",
+                                           "frozen-rehearsal", "all"), default="all")
     parser.add_argument("--check", action="store_true", help="recompute and compare B analysis artifacts")
     args = parser.parse_args()
     print("ROLE B DEVELOPMENT | Python {} | {} | {}".format(
@@ -470,6 +488,8 @@ def main():
         return acceptance()
     elif args.stage == "checkout-check":
         return checkout_check()
+    elif args.stage == "frozen-rehearsal":
+        frozen_rehearsal()
     else:
         if args.stage in ("grids", "all"):
             grids()

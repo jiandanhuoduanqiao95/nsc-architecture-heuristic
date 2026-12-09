@@ -387,3 +387,37 @@ The seven-method ranking table is `results/dev_ranking.{json,csv}`; the
 tables, three distinct failure cases and a separate C3 normalization table
 are generated in `docs/role_b_development.md`. Verify generated B artifacts
 with `python -X utf8 role_b_experiments.py --check`.
+
+## 14. Role B frozen export rehearsal
+
+Using the same Windows CPython 3.10.22 environment, the rehearsal loaded
+the frozen choices and used the development panel. All comparisons were
+read-only.
+
+```text
+$ python -X utf8 role_b_experiments.py --stage frozen-rehearsal
+CHECK results/selection_1000.json
+CHECK results/dev_ranking.json
+CHECK results/selection_200_appendix.json
+Frozen export rehearsal passed: 64 cells, 1000 trials each
+```
+
+The existing `python -X utf8 role_b_experiments.py --check` also verified
+all eight committed development artifacts and reported
+`64/64 prefix and harness comparisons passed`.
+
+In a fresh LF checkout with the B export code overlaid:
+
+| Command | Observed output |
+|---|---|
+| `python -X utf8 check_starter.py` | PASS, including split separation and data hashes |
+| `python -X utf8 checks/run_checks.py --freeze --no-write` | `18/18 checks passed` |
+| `python -X utf8 checks/run_checks.py --mutations` | `7/7 mutations caught` |
+| `python -X utf8 tools/check_docs_counts.py` | `DOC COUNTS OK (no stale counts; current counts present)` |
+| `python -X utf8 -m unittest discover -s tests -t .` | `FAILED (failures=2)` |
+
+The two unittest failures are in A-owned code. The freeze-template test
+expects the real freeze record to be absent, and the selection-failure
+self-test compares a Windows path against the generated POSIX path. In the
+original PyCharm checkout, `python -X utf8 checks/run_checks.py --no-write`
+reported `17/18 checks passed` due to CH01's CRLF hash mismatch.

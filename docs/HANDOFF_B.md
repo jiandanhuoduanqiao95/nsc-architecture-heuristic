@@ -118,10 +118,32 @@ C should fill its report from the B deliverables, respecting the generator
 ownership rule. No tags, remote, `student_score.ALPHA` or freeze choices
 were changed. Existing `.idea/` is retained and excluded via `.gitignore`.
 
-## Before final evaluation
+## Post-freeze export for review
 
-C must set and validate `freeze.json`, coordinate the A-owned scorer's
-alpha setting, and create the freeze tag. The current B entry point supports
-development only; a post-freeze final export needs a separately reviewed
-implementation and a single authorized execution. Do not adapt it by simply
-replacing the label filename or using final outcomes to revise choices.
+C published the `freeze` tag at `fbe6aa8`. The record fixes alpha at 2,
+beta at 1 and selection at 1,000 trials. The frozen export is ready for
+separate review in `role_b_experiments.frozen_exports(world, split, freeze)`.
+It accepts the in-memory archive panel from the evaluation operator and the
+validated freeze record. The export uses the official ranking metrics and
+budget grid, computes the size-controlled pair count for the supplied panel,
+and runs the existing failure-analysis validator before returning.
+
+Run the read-only development rehearsal with
+`python -X utf8 role_b_experiments.py --stage frozen-rehearsal`.
+It compares the ranking, all 64 selection cells and the 200-trial prefix
+appendix with the committed development artifacts.
+
+After review, B is responsible for the single authorized held-out run and
+hands C the official `results/final_results.json` plus three separate
+exports from the frozen analysis:
+
+| Return value in order | Held-out output path |
+|---|---|
+| Selection payload for failure analysis | `results/final_selection_1000.json` |
+| Ranking and size-controlled pairs | `results/final_ranking.json` |
+| Prefix-consistency appendix | `results/final_selection_200_appendix.json` |
+
+Serialize with `role_b_experiments.json_text` and point the authorized
+failure-analysis command at `results/final_selection_1000.json`. The
+1,000-trial selection is the main analysis. See `docs/reproduction.md` for
+the actual rehearsal and validation outputs.
