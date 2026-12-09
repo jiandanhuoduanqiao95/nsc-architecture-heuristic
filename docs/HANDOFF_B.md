@@ -118,11 +118,13 @@ C should fill its report from the B deliverables, respecting the generator
 ownership rule. No tags, remote, `student_score.ALPHA` or freeze choices
 were changed. Existing `.idea/` is retained and excluded via `.gitignore`.
 
-## Post-freeze export for review
+## Post-freeze results for C
 
 C published the `freeze` tag at `fbe6aa8`. The record fixes alpha at 2,
-beta at 1 and selection at 1,000 trials. The frozen export is ready for
-separate review in `role_b_experiments.frozen_exports(world, split, freeze)`.
+beta at 1 and selection at 1,000 trials. B ran the authorized held-out
+evaluation once from reviewed commit `a74412b` in a fresh LF checkout.
+The frozen export is implemented in
+`role_b_experiments.frozen_exports(world, split, freeze)`.
 It accepts the in-memory archive panel from the evaluation operator and the
 validated freeze record. The export uses the official ranking metrics and
 budget grid, computes the size-controlled pair count for the supplied panel,
@@ -134,9 +136,8 @@ It compares the ranking, all 64 selection cells, the 200-trial prefix
 appendix and both failure-analysis exports with the committed development
 artifacts.
 
-After review, B is responsible for the single authorized held-out run and
-hands C the official `results/final_results.json` from the starter harness
-and the five frozen analysis artifacts:
+C can use the official `results/final_results.json` from the starter
+harness and the five frozen analysis artifacts to complete report §6.4:
 
 | Deliverable | Held-out output path |
 |---|---|
@@ -146,10 +147,10 @@ and the five frozen analysis artifacts:
 | Failure cases for data analysis | `results/final_selection_failures.csv` |
 | Failure cases for the report | `docs/final_selection_failures.md` |
 
-Pass the authorized operator's in-memory archive panel and the validated
-freeze record to `role_b_experiments.frozen_delivery(world, "final", freeze)`.
-It returns the five repository-relative paths and their UTF-8 text. Use
-`role_b_experiments.artifact(path, text)` to save each item. The failure
-tables use the same validator and renderers as the selection-failure tool.
-The 1,000-trial selection is the main analysis. See `docs/reproduction.md`
-for rehearsal and validation outputs.
+The final panel contains 100 architectures and 185 size-controlled pairs.
+M2 Spearman rho is 0.970285, compared with 0.965941 for M1 and 0.967417 for
+M3. Size-controlled tau-b is 0.318919 for M2 and 0.329730 for both M1 and M3.
+All three methods have identical mean regret in the eight 1,000-trial
+budget/k cells. The failure-analysis table validates 56 scored entries,
+with 42 representative selections missing the oracle. See
+`docs/reproduction.md` for the executed commands and validation output.

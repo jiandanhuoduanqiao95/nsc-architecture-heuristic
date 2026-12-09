@@ -1,0 +1,156 @@
+{
+  "split": "final",
+  "architectures": 100,
+  "alpha_star": 2.0,
+  "beta_star": 1.0,
+  "matched_rule": "same d_model; min(total)/max(total)>=0.90",
+  "ranking": {
+    "original_nsc": {
+      "spearman_rho": 0.9659405940594059,
+      "all_pairs": {
+        "pairs": 4950,
+        "concordant": 4562,
+        "discordant": 388,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.8432323232323232
+      },
+      "size_controlled_pairs": {
+        "pairs": 185,
+        "concordant": 123,
+        "discordant": 62,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.32972972972972975
+      }
+    },
+    "m2_alpha_2": {
+      "spearman_rho": 0.9702850285028503,
+      "all_pairs": {
+        "pairs": 4950,
+        "concordant": 4588,
+        "discordant": 362,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.8537373737373737
+      },
+      "size_controlled_pairs": {
+        "pairs": 185,
+        "concordant": 122,
+        "discordant": 63,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.31891891891891894
+      }
+    },
+    "m3_beta_1": {
+      "spearman_rho": 0.9674167416741675,
+      "all_pairs": {
+        "pairs": 4950,
+        "concordant": 4570,
+        "discordant": 380,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.8464646464646465
+      },
+      "size_controlled_pairs": {
+        "pairs": 185,
+        "concordant": 123,
+        "discordant": 62,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.32972972972972975
+      }
+    },
+    "position_example": {
+      "spearman_rho": 0.968976897689769,
+      "all_pairs": {
+        "pairs": 4950,
+        "concordant": 4587,
+        "discordant": 363,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.8533333333333334
+      },
+      "size_controlled_pairs": {
+        "pairs": 185,
+        "concordant": 122,
+        "discordant": 63,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.31891891891891894
+      }
+    },
+    "reported_parameters": {
+      "spearman_rho": 0.7418541854185419,
+      "all_pairs": {
+        "pairs": 4950,
+        "concordant": 3934,
+        "discordant": 1016,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.5894949494949495
+      },
+      "size_controlled_pairs": {
+        "pairs": 185,
+        "concordant": 118,
+        "discordant": 67,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.2756756756756757
+      }
+    },
+    "reference_flops": {
+      "spearman_rho": 0.9651005100510051,
+      "all_pairs": {
+        "pairs": 4950,
+        "concordant": 4560,
+        "discordant": 390,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.8424242424242424
+      },
+      "size_controlled_pairs": {
+        "pairs": 185,
+        "concordant": 123,
+        "discordant": 62,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.32972972972972975
+      }
+    },
+    "ablation": {
+      "spearman_rho": 0.9659405940594059,
+      "all_pairs": {
+        "pairs": 4950,
+        "concordant": 4562,
+        "discordant": 388,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.8432323232323232
+      },
+      "size_controlled_pairs": {
+        "pairs": 185,
+        "concordant": 123,
+        "discordant": 62,
+        "score_only_ties": 0,
+        "quality_only_ties": 0,
+        "both_ties": 0,
+        "tau_b": 0.32972972972972975
+      }
+    }
+  }
+}

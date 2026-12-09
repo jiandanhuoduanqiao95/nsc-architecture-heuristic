@@ -427,3 +427,41 @@ expects the real freeze record to be absent, and the selection-failure
 self-test compares a Windows path against the generated POSIX path. In the
 original PyCharm checkout, `python -X utf8 checks/run_checks.py --no-write`
 reported `17/18 checks passed` due to CH01's CRLF hash mismatch.
+
+## 15. Role B one-time held-out execution
+
+B used Windows CPython 3.10.22 in a fresh LF checkout of reviewed commit
+`a74412b` following the `freeze` tag at `fbe6aa8`. The frozen inputs matched
+the tag. The acceptance suite with `--freeze --no-write` passed 18/18 and
+the frozen delivery rehearsal matched all five development artifacts.
+
+Recorded output from the single official harness run:
+
+```text
+$ python -X utf8 evaluate.py --split final --output results/final_results.json
+original_nsc         rho=  0.965941 tau=  0.843232 controlled_tau=  0.329730
+position_example     rho=  0.968977 tau=  0.853333 controlled_tau=  0.318919
+student              rho=  0.970285 tau=  0.853737 controlled_tau=  0.318919
+ablation             rho=  0.965941 tau=  0.843232 controlled_tau=  0.329730
+reported_parameters  rho=  0.741854 tau=  0.589495 controlled_tau=  0.275676
+reference_flops      rho=  0.965101 tau=  0.842424 controlled_tau=  0.329730
+100 final architectures; 8 budget/k combinations
+Full results: results\final_results.json
+```
+
+The separate Python analysis used the authorized archive loader
+`selection_failures.load_archive_world("final", allow_final=True)` to
+supply the in-memory panel to `role_b_experiments.frozen_delivery`.
+Before writing, it checked ranking and the overlapping appendix cells
+against `results/final_results.json` and checked the main trial counts
+against `freeze.json`. The actual output was:
+
+```text
+WROTE results/final_selection_1000.json
+WROTE results/final_ranking.json
+WROTE results/final_selection_200_appendix.json
+WROTE results/final_selection_failures.csv
+WROTE docs/final_selection_failures.md
+Held-out analysis: 64 cells, 1000 trials each; 185 size-controlled pairs
+Official harness parity: six ranking methods and 56 selection appendix cells
+```
