@@ -16,9 +16,13 @@ discount) and **β\* = 1.0** (M3, matched position-only control), selected on
 the development split by the C4 rule and recorded in
 `results/dev_grid_{cumulative,position}.json`; `student_score.ALPHA = 2.0`.
 `freeze.json`, `CONVENTIONS.md` and `freeze.md` are committed and marked by the
-`freeze` tag. The final split is run **once**, by role B, only after the
-`freeze` tag:
-`python3 evaluate.py --split final --output results/final_results.json`.
+`freeze` tag.
+
+**Final state.** The held-out split was evaluated once after the freeze by role
+B: `results/final_results.json`, `results/final_ranking.json`,
+`results/final_selection_1000.json` and `docs/final_selection_failures.md`.
+The 4-page report is `docs/final_report.md`; the graded commit is tagged
+`final`.
 
 ## Environment
 
