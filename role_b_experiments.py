@@ -201,19 +201,41 @@ def frozen_exports(world, split, freeze):
     return panel_exports(world, split, freeze["alpha_star"], freeze["beta_star"], freeze["trials"])
 
 
+def frozen_delivery(world, split, freeze):
+    """Render the analysis handoff from the evaluation operator's archive panel."""
+    if split not in ("development", "final"):
+        raise ValueError("Unsupported delivery split: " + split)
+    selection, ranking, appendix = frozen_exports(world, split, freeze)
+    if split == "development":
+        selection_path = "results/selection_1000.json"
+        ranking_path = "results/dev_ranking.json"
+        appendix_path = "results/selection_200_appendix.json"
+        csv_path = "results/selection_failures.csv"
+        md_path = "docs/selection_failures.md"
+    else:
+        selection_path = "results/final_selection_1000.json"
+        ranking_path = "results/final_ranking.json"
+        appendix_path = "results/final_selection_200_appendix.json"
+        csv_path = "results/final_selection_failures.csv"
+        md_path = "docs/final_selection_failures.md"
+    failures, summary = selection_failures.analyse(selection, world, split)
+    return {
+        selection_path: json_text(selection),
+        ranking_path: json_text(ranking),
+        appendix_path: json_text(appendix),
+        csv_path: selection_failures.render_csv(failures),
+        md_path: selection_failures.render_md(failures, summary, selection_path, split, False),
+    }
+
+
 def frozen_rehearsal():
     """Verify the frozen export path against committed development artifacts."""
     freeze = read_json(ROOT / "freeze.json")
     world = selection_failures.load_archive_world("development", False)
-    selection, ranking, appendix = frozen_exports(world, "development", freeze)
-    for relative, payload in (
-        ("results/selection_1000.json", selection),
-        ("results/dev_ranking.json", ranking),
-        ("results/selection_200_appendix.json", appendix),
-    ):
-        artifact(relative, json_text(payload), check=True)
-    print("Frozen export rehearsal passed: {} cells, {} trials each".format(
-        len(selection["entries"]), selection["trials"]), flush=True)
+    delivery = frozen_delivery(world, "development", freeze)
+    for relative, contents in delivery.items():
+        artifact(relative, contents, check=True)
+    print("Frozen delivery rehearsal passed: five development artifacts matched", flush=True)
 
 
 def csv_text(rows, columns):

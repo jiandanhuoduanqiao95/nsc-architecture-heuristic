@@ -399,8 +399,14 @@ $ python -X utf8 role_b_experiments.py --stage frozen-rehearsal
 CHECK results/selection_1000.json
 CHECK results/dev_ranking.json
 CHECK results/selection_200_appendix.json
-Frozen export rehearsal passed: 64 cells, 1000 trials each
+CHECK results/selection_failures.csv
+CHECK docs/selection_failures.md
+Frozen delivery rehearsal passed: five development artifacts matched
 ```
+
+An in-memory panel of three architectures with synthetic outcomes also
+exercised the held-out output paths. It rendered five artifacts and 48
+feasible selection entries. The five artifacts were inspected in memory.
 
 The existing `python -X utf8 role_b_experiments.py --check` also verified
 all eight committed development artifacts and reported

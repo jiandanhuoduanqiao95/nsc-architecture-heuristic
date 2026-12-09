@@ -130,20 +130,26 @@ and runs the existing failure-analysis validator before returning.
 
 Run the read-only development rehearsal with
 `python -X utf8 role_b_experiments.py --stage frozen-rehearsal`.
-It compares the ranking, all 64 selection cells and the 200-trial prefix
-appendix with the committed development artifacts.
+It compares the ranking, all 64 selection cells, the 200-trial prefix
+appendix and both failure-analysis exports with the committed development
+artifacts.
 
 After review, B is responsible for the single authorized held-out run and
-hands C the official `results/final_results.json` plus three separate
-exports from the frozen analysis:
+hands C the official `results/final_results.json` from the starter harness
+and the five frozen analysis artifacts:
 
-| Return value in order | Held-out output path |
+| Deliverable | Held-out output path |
 |---|---|
 | Selection payload for failure analysis | `results/final_selection_1000.json` |
 | Ranking and size-controlled pairs | `results/final_ranking.json` |
 | Prefix-consistency appendix | `results/final_selection_200_appendix.json` |
+| Failure cases for data analysis | `results/final_selection_failures.csv` |
+| Failure cases for the report | `docs/final_selection_failures.md` |
 
-Serialize with `role_b_experiments.json_text` and point the authorized
-failure-analysis command at `results/final_selection_1000.json`. The
-1,000-trial selection is the main analysis. See `docs/reproduction.md` for
-the actual rehearsal and validation outputs.
+Pass the authorized operator's in-memory archive panel and the validated
+freeze record to `role_b_experiments.frozen_delivery(world, "final", freeze)`.
+It returns the five repository-relative paths and their UTF-8 text. Use
+`role_b_experiments.artifact(path, text)` to save each item. The failure
+tables use the same validator and renderers as the selection-failure tool.
+The 1,000-trial selection is the main analysis. See `docs/reproduction.md`
+for rehearsal and validation outputs.
